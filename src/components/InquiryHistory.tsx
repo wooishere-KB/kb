@@ -7,6 +7,18 @@ import Papa from 'papaparse'
 const InquiryHistory: React.FC = () => {
   const [inquiries, setInquiries] = useState<InquiryData[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [password, setPassword] = useState('')
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+
+  const handlePasswordSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (password === '2113') {
+      setIsAuthenticated(true)
+    } else {
+      alert('비밀번호가 틀렸습니다.')
+      setPassword('')
+    }
+  }
 
   const fetchData = async () => {
     setIsLoading(true)
@@ -39,6 +51,36 @@ const InquiryHistory: React.FC = () => {
     } catch (err) {
       console.error(err)
     }
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="max-w-md mx-auto mt-20 p-8 bg-white rounded-2xl shadow-sm border border-gray-100 text-center space-y-6">
+        <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto">
+          <Clock className="w-8 h-8 text-yellow-600" />
+        </div>
+        <div>
+          <h2 className="text-xl font-bold text-gray-800">보안 인증</h2>
+          <p className="text-sm text-gray-500 mt-1">처리 내역을 보려면 비밀번호를 입력하세요.</p>
+        </div>
+        <form onSubmit={handlePasswordSubmit} className="space-y-4">
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="비밀번호 입력"
+            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-yellow-400 outline-none text-center text-lg tracking-widest"
+            autoFocus
+          />
+          <button
+            type="submit"
+            className="w-full py-3 bg-gray-800 text-white rounded-xl font-bold hover:bg-black transition-all"
+          >
+            인증하기
+          </button>
+        </form>
+      </div>
+    )
   }
 
   return (
