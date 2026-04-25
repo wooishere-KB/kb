@@ -1,3 +1,4 @@
+// KB Financial Group Customer Inquiry System - Production Build
 import { useState } from 'react'
 import InquiryForm from './components/InquiryForm'
 import InquiryHistory from './components/InquiryHistory'

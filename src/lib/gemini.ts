@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai'
 
-const apiKey = import.meta.env.VITE_GEMINI_API_KEY || 'AIzaSyDhL29qVtcgZDxX5HA8XyN3bd9oPIvspeo'
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY || ''
 const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
 export interface ClassificationResult {
