@@ -1,25 +1,16 @@
 @import "tailwindcss";
 
-:root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@theme {
+  --font-sans: 'Inter', 'Pretendard', sans-serif;
+  --color-kb-navy: #1A202C;
+  --color-kb-gold: #FFCC00;
+  --color-kb-slate: #F8FAFC;
+  --color-kb-border: #E2E8F0;
 }
 
-@theme {
-  --color-kb-yellow: #FFCC00;
-  --color-kb-gray: #4B4B4B;
-  --color-kb-light-gray: #F8F8F8;
-  --color-kb-brown: #6B4E3D;
+:root {
+  background-color: var(--color-kb-slate);
+  color: var(--color-kb-navy);
 }
 
 body {
@@ -34,9 +25,14 @@ body {
   width: 100%;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
+.card-shadow {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+}
+
+.btn-primary {
+  @apply px-6 py-3 bg-kb-navy text-white font-semibold rounded-lg transition-all hover:bg-gray-800 disabled:opacity-50;
+}
+
+.input-field {
+  @apply w-full px-4 py-2.5 bg-white border border-kb-border rounded-lg focus:ring-2 focus:ring-kb-gold/30 focus:border-kb-gold outline-none transition-all;
 }

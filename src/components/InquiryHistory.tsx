@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { getInquiries } from '../lib/supabase'
 import type { InquiryData } from '../lib/supabase'
-import { RefreshCw, Download, Search, Clock, User, MessageSquare } from 'lucide-react'
+import { RefreshCw, Download, Search, Clock, User, MessageSquare, Lock } from 'lucide-react'
 import Papa from 'papaparse'
 
 const InquiryHistory: React.FC = () => {
@@ -15,7 +15,7 @@ const InquiryHistory: React.FC = () => {
     if (password === '2113') {
       setIsAuthenticated(true)
     } else {
-      alert('비밀번호가 틀렸습니다.')
+      alert('비밀번호가 일치하지 않습니다.')
       setPassword('')
     }
   }
@@ -33,8 +33,10 @@ const InquiryHistory: React.FC = () => {
   }
 
   useEffect(() => {
-    fetchData()
-  }, [])
+    if (isAuthenticated) {
+      fetchData()
+    }
+  }, [isAuthenticated])
 
   const handleDownloadCSV = () => {
     if (inquiries.length === 0) return
@@ -44,7 +46,7 @@ const InquiryHistory: React.FC = () => {
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.setAttribute('href', url)
-      link.setAttribute('download', `kb_history_${new Date().toISOString().split('T')[0]}.csv`)
+      link.setAttribute('download', `KB_HISTORY_${new Date().toISOString().split('T')[0]}.csv`)
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
@@ -55,28 +57,28 @@ const InquiryHistory: React.FC = () => {
 
   if (!isAuthenticated) {
     return (
-      <div className="max-w-md mx-auto mt-20 p-8 bg-white rounded-2xl shadow-sm border border-gray-100 text-center space-y-6">
-        <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto">
-          <Clock className="w-8 h-8 text-yellow-600" />
+      <div className="max-w-md mx-auto mt-20 p-10 bg-white rounded-3xl border border-[#E2E8F0] shadow-xl text-center space-y-8 animate-in zoom-in duration-300">
+        <div className="w-20 h-20 bg-[#F1F5F9] rounded-2xl flex items-center justify-center mx-auto shadow-inner">
+          <Lock className="w-10 h-10 text-[#1A202C]" />
         </div>
-        <div>
-          <h2 className="text-xl font-bold text-gray-800">보안 인증</h2>
-          <p className="text-sm text-gray-500 mt-1">처리 내역을 보려면 비밀번호를 입력하세요.</p>
+        <div className="space-y-2">
+          <h2 className="text-xl font-bold text-[#1A202C]">Internal Access Only</h2>
+          <p className="text-sm text-gray-400 font-medium leading-relaxed">이 페이지는 보안 구역입니다.<br/>관리자 비밀번호를 입력해 주세요.</p>
         </div>
         <form onSubmit={handlePasswordSubmit} className="space-y-4">
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="비밀번호 입력"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-yellow-400 outline-none text-center text-lg tracking-widest"
+            placeholder="Passcode"
+            className="w-full px-5 py-4 rounded-xl border border-[#E2E8F0] focus:ring-2 focus:ring-yellow-400/20 focus:border-[#FFCC00] outline-none text-center text-xl tracking-[0.5em] font-black"
             autoFocus
           />
           <button
             type="submit"
-            className="w-full py-3 bg-gray-800 text-white rounded-xl font-bold hover:bg-black transition-all"
+            className="w-full py-4 bg-[#1A202C] text-white rounded-xl font-bold hover:bg-black transition-all shadow-lg shadow-black/10"
           >
-            인증하기
+            Authenticate
           </button>
         </form>
       </div>
@@ -84,82 +86,79 @@ const InquiryHistory: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6 text-left">
-      <div className="flex justify-between items-center">
+    <div className="space-y-8 text-left animate-in fade-in duration-500">
+      <div className="flex justify-between items-end border-b border-gray-100 pb-8">
         <div>
-          <h2 className="text-xl font-bold text-gray-800">문의 처리 내역</h2>
-          <p className="text-sm text-gray-500">최근 등록된 내역입니다.</p>
+          <h2 className="text-2xl font-black text-[#1A202C] tracking-tight">System Records</h2>
+          <p className="text-sm text-gray-400 font-medium mt-1">실시간 고객 문의 처리 데이터 로그입니다.</p>
         </div>
-        <div className="flex gap-2">
-          <button onClick={fetchData} className="p-2 border rounded-lg hover:bg-gray-50 bg-white">
+        <div className="flex gap-3">
+          <button onClick={fetchData} className="p-3 border border-[#E2E8F0] bg-white rounded-xl hover:bg-gray-50 transition-all shadow-sm">
             <RefreshCw className={`w-5 h-5 text-gray-500 ${isLoading ? 'animate-spin' : ''}`} />
           </button>
           <button 
             onClick={handleDownloadCSV} 
             disabled={inquiries.length === 0}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-black disabled:opacity-50 font-bold"
+            className="flex items-center gap-2 px-6 py-3 bg-[#1A202C] text-white rounded-xl hover:bg-black disabled:opacity-30 transition-all font-bold shadow-lg shadow-black/10"
           >
             <Download className="w-4 h-4" />
-            CSV 다운로드
+            CSV Export
           </button>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-3xl border border-[#E2E8F0] shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-100">
-              <tr>
-                <th className="px-6 py-4 font-bold text-gray-500 text-left">시간</th>
-                <th className="px-6 py-4 font-bold text-gray-500 text-left">고객명</th>
-                <th className="px-6 py-4 font-bold text-gray-500 text-left">요약</th>
-                <th className="px-6 py-4 font-bold text-gray-500 text-left">분류/긴급도</th>
-                <th className="px-6 py-4 font-bold text-gray-500 text-left">담당부서</th>
+            <thead>
+              <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
+                <th className="px-8 py-5 font-black text-[#1A202C] text-[10px] uppercase tracking-widest text-left">Timestamp</th>
+                <th className="px-8 py-5 font-black text-[#1A202C] text-[10px] uppercase tracking-widest text-left">Customer</th>
+                <th className="px-8 py-5 font-black text-[#1A202C] text-[10px] uppercase tracking-widest text-left">Summary</th>
+                <th className="px-8 py-5 font-black text-[#1A202C] text-[10px] uppercase tracking-widest text-left">Classification</th>
+                <th className="px-8 py-5 font-black text-[#1A202C] text-[10px] uppercase tracking-widest text-left">Unit</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {isLoading ? (
-                <tr><td colSpan={5} className="p-20 text-center text-gray-400">데이터를 불러오는 중...</td></tr>
+                <tr><td colSpan={5} className="p-24 text-center text-gray-400 font-medium italic">Fetching secure data...</td></tr>
               ) : inquiries.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-20 text-center text-gray-400">
-                    <Search className="mx-auto w-8 h-8 mb-2 opacity-20" />
-                    내역이 없습니다.
+                  <td colSpan={5} className="p-32 text-center">
+                    <Search className="mx-auto w-12 h-12 mb-4 text-gray-100" />
+                    <p className="text-gray-400 font-bold">기록된 데이터가 없습니다.</p>
                   </td>
                 </tr>
               ) : (
                 inquiries.map((item) => (
-                  <tr key={item.id} className="hover:bg-blue-50/20 transition-colors">
-                    <td className="px-6 py-4 text-gray-400 whitespace-nowrap">
-                      <div className="flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {new Date(item.created_at!).toLocaleDateString()}
-                      </div>
+                  <tr key={item.id} className="hover:bg-[#F8FAFC] transition-colors group">
+                    <td className="px-8 py-6 text-gray-400 font-medium text-[12px] whitespace-nowrap">
+                      {new Date(item.created_at!).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                     </td>
-                    <td className="px-6 py-4 font-bold text-gray-700 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <User className="w-4 h-4 text-yellow-500" />
+                    <td className="px-8 py-6 font-bold text-[#1A202C] whitespace-nowrap">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-[#F1F5F9] rounded-full flex items-center justify-center text-[10px] text-gray-500 font-black">
+                          {item.customer_name[0]}
+                        </div>
                         {item.customer_name}
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-gray-600 min-w-[200px]">
-                      <div className="flex items-start gap-1">
-                        <MessageSquare className="w-3 h-3 mt-1 text-gray-300 shrink-0" />
-                        <span className="line-clamp-2">{item.summary}</span>
-                      </div>
+                    <td className="px-8 py-6 text-[#4A5568] min-w-[300px] leading-relaxed font-medium">
+                      {item.summary}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex flex-col gap-1">
-                        <span className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded border border-blue-100 inline-block w-fit font-bold">
+                    <td className="px-8 py-6 whitespace-nowrap">
+                      <div className="flex flex-col gap-1.5">
+                        <span className="px-2.5 py-0.5 bg-[#1A202C] text-white text-[9px] font-black uppercase tracking-widest rounded w-fit">
                           {item.category}
                         </span>
-                        <span className={`text-xs font-bold ${item.urgency === '높음' ? 'text-red-500' : item.urgency === '보통' ? 'text-yellow-600' : 'text-green-600'}`}>
-                          {item.urgency}
+                        <span className={`text-[10px] font-black uppercase tracking-tighter
+                          ${item.urgency === '높음' ? 'text-red-500' : 'text-gray-300'}`}>
+                          Priority: {item.urgency}
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="px-2 py-1 bg-gray-100 rounded text-gray-600 font-medium">
+                    <td className="px-8 py-6 whitespace-nowrap">
+                      <span className="px-3 py-1.5 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg text-[#1A202C] text-[11px] font-bold">
                         {item.department}
                       </span>
                     </td>

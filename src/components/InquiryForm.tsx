@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Send, Save, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Send, Save, AlertCircle, CheckCircle2, ChevronRight } from 'lucide-react'
 import { classifyInquiry } from '../lib/gemini'
 import { saveInquiry } from '../lib/supabase'
 
@@ -13,7 +13,7 @@ const InquiryForm: React.FC = () => {
 
   const handleClassify = async () => {
     if (!name.trim() || !content.trim()) {
-      setError('성함과 내용을 입력해주세요.')
+      setError('필수 정보를 모두 입력해 주세요.')
       return
     }
 
@@ -26,8 +26,7 @@ const InquiryForm: React.FC = () => {
       const classification = await classifyInquiry(name, content)
       setResult(classification)
     } catch (err: any) {
-      console.error(err)
-      setError(err.message || '분류 중 오류가 발생했습니다.')
+      setError(err.message || '분석 중 오류가 발생했습니다.')
     } finally {
       setIsLoading(false)
     }
@@ -35,7 +34,6 @@ const InquiryForm: React.FC = () => {
 
   const handleSave = async () => {
     if (!result) return
-
     setSaveStatus('saving')
     try {
       await saveInquiry({
@@ -49,114 +47,121 @@ const InquiryForm: React.FC = () => {
         setContent('')
         setResult(null)
         setSaveStatus('idle')
-      }, 2000)
+      }, 2500)
     } catch (err: any) {
-      console.error(err)
       setSaveStatus('error')
       setError('데이터 저장 중 오류가 발생했습니다.')
     }
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4 text-left">
-        <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-          <Send className="w-5 h-5 text-yellow-500" />
-          신규 문의 등록
-        </h2>
+    <div className="space-y-10 max-w-3xl mx-auto">
+      {/* Input Section */}
+      <section className="bg-white rounded-3xl p-8 border border-[#E2E8F0] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] space-y-8 text-left">
+        <div className="flex items-center gap-3 border-b border-gray-50 pb-6">
+          <div className="w-2 h-6 bg-[#FFCC00] rounded-full"></div>
+          <h2 className="text-xl font-bold text-[#1A202C]">신규 문의 분석</h2>
+        </div>
         
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">고객 성함</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="예: 홍길동"
-              className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-yellow-400 focus:border-transparent outline-none transition-all"
-            />
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-start">
+            <label className="text-sm font-bold text-gray-500 pt-3 md:text-right">고객 성함</label>
+            <div className="md:col-span-3">
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="성함을 입력하세요"
+                className="w-full px-5 py-3 rounded-xl border border-[#E2E8F0] focus:ring-2 focus:ring-yellow-400/20 focus:border-[#FFCC00] outline-none transition-all placeholder:text-gray-300"
+              />
+            </div>
           </div>
           
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">문의 내용</label>
-            <textarea
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="문의 내용을 입력하세요..."
-              rows={5}
-              className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-yellow-400 focus:border-transparent outline-none transition-all resize-none"
-            />
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-start">
+            <label className="text-sm font-bold text-gray-500 pt-3 md:text-right">문의 내용</label>
+            <div className="md:col-span-3">
+              <textarea
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="분석할 문의 내용을 상세히 입력하세요"
+                rows={6}
+                className="w-full px-5 py-3 rounded-xl border border-[#E2E8F0] focus:ring-2 focus:ring-yellow-400/20 focus:border-[#FFCC00] outline-none transition-all resize-none placeholder:text-gray-300"
+              />
+            </div>
           </div>
 
-          <button
-            onClick={handleClassify}
-            disabled={isLoading}
-            className="w-full py-3 bg-yellow-400 hover:bg-yellow-500 text-brown-900 font-bold rounded-lg shadow-md transition-all disabled:opacity-50"
-          >
-            {isLoading ? 'AI 분석 중...' : '자동 분류하기'}
-          </button>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div className="md:col-start-2 md:col-span-3">
+              <button
+                onClick={handleClassify}
+                disabled={isLoading}
+                className="w-full py-4 bg-[#1A202C] hover:bg-[#2D3748] text-white font-bold rounded-xl shadow-lg shadow-black/10 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {isLoading ? (
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                ) : (
+                  <>AI 엔진으로 자동 분류 실행 <ChevronRight className="w-4 h-4" /></>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-
-      {isLoading && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
-          <div className="w-10 h-10 border-4 border-yellow-400 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-          <p className="text-gray-400 font-medium">Gemini 3 Flash가 분석 중입니다...</p>
-        </div>
-      )}
+      </section>
 
       {error && (
-        <div className="bg-red-50 border border-red-100 text-red-700 p-4 rounded-xl flex items-start gap-3 text-left">
-          <AlertCircle className="w-5 h-5 mt-0.5 shrink-0" />
-          <div>
-            <p className="font-semibold">오류 발생</p>
-            <p className="text-sm opacity-90">{error}</p>
-          </div>
+        <div className="bg-red-50 border border-red-100 text-red-800 p-5 rounded-2xl flex items-center gap-4 text-left">
+          <AlertCircle className="w-6 h-6 text-red-500 shrink-0" />
+          <p className="text-sm font-medium">{error}</p>
         </div>
       )}
 
+      {/* Result Section */}
       {result && !isLoading && (
-        <div className="bg-white rounded-2xl shadow-lg border-2 border-yellow-400 p-6 space-y-6 text-left">
-          <div className="flex justify-between items-start">
-            <h3 className="text-lg font-bold text-gray-800">AI 분석 결과</h3>
-            <span className="px-2 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded border border-blue-100">
-              {result.category}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">긴급도</p>
-              <p className={`font-bold ${result.urgency === '높음' ? 'text-red-500' : result.urgency === '보통' ? 'text-yellow-600' : 'text-green-600'}`}>
+        <section className="bg-white rounded-3xl p-8 border-2 border-[#1A202C] shadow-2xl space-y-8 text-left animate-in fade-in slide-in-from-top-4 duration-500">
+          <div className="flex justify-between items-center border-b border-gray-100 pb-6">
+            <h3 className="text-lg font-bold text-[#1A202C]">AI 분석 리포트</h3>
+            <div className="flex gap-2">
+              <span className="px-3 py-1 bg-[#1A202C] text-white text-[10px] font-black uppercase tracking-widest rounded-md">
+                {result.category}
+              </span>
+              <span className={`px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-md border
+                ${result.urgency === '높음' ? 'bg-red-50 text-red-600 border-red-100' : 'bg-gray-50 text-gray-500 border-gray-100'}`}>
                 {result.urgency}
-              </p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">담당 부서</p>
-              <p className="text-gray-700 font-medium">{result.department}</p>
+              </span>
             </div>
           </div>
 
-          <div className="bg-gray-50 rounded-xl p-4 space-y-2 border border-gray-100">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">응대 스크립트</p>
-            <p className="text-gray-700 italic leading-relaxed">"{result.script}"</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-2">
+              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">한 줄 요약</p>
+              <p className="text-[#2D3748] font-bold leading-relaxed">{result.summary}</p>
+            </div>
+            <div className="space-y-2">
+              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">담당 부서</p>
+              <p className="text-[#2D3748] font-bold">{result.department}</p>
+            </div>
+          </div>
+
+          <div className="bg-[#F8FAFC] rounded-2xl p-6 border border-[#E2E8F0]">
+            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">권장 응대 가이드</p>
+            <p className="text-[#4A5568] italic font-medium leading-relaxed">"{result.script}"</p>
           </div>
 
           <button
             onClick={handleSave}
             disabled={saveStatus === 'saving' || saveStatus === 'saved'}
-            className={`w-full py-3 flex items-center justify-center gap-2 rounded-lg font-bold transition-all
-              ${saveStatus === 'saved' ? 'bg-green-500 text-white' : 'bg-gray-800 text-white hover:bg-black'}`}
+            className={`w-full py-4 flex items-center justify-center gap-2 rounded-xl font-bold transition-all
+              ${saveStatus === 'saved' ? 'bg-[#10B981] text-white' : 'bg-[#FFCC00] text-[#1A202C] hover:bg-[#F0C000]'}`}
           >
             {saveStatus === 'saved' ? (
-              <><CheckCircle2 className="w-5 h-5" /> 저장 완료</>
+              <><CheckCircle2 className="w-5 h-5" /> 데이터 저장 완료</>
             ) : saveStatus === 'saving' ? (
-              '저장 중...'
+              <div className="w-5 h-5 border-2 border-black/20 border-t-black rounded-full animate-spin"></div>
             ) : (
-              <><Save className="w-5 h-5" /> 시스템에 저장하기</>
+              <><Save className="w-5 h-5" /> 데이터베이스에 기록하기</>
             )}
           </button>
-        </div>
+        </section>
       )}
     </div>
   )
